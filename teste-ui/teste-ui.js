@@ -2,6 +2,7 @@
  * Testes UI (headless) do portfólio em https://portifolio-yuri.vercel.app/
  * Outro URL: UI_TEST_URL=https://exemplo.com/ node teste-ui.js
  */
+const fs = require('fs');
 const { Builder, By, until } = require('selenium-webdriver');
 const chrome = require('selenium-webdriver/chrome');
 const { expect } = require('chai');
@@ -10,7 +11,19 @@ const BASE_URL = (
   process.env.UI_TEST_URL || 'https://portifolio-yuri.vercel.app/'
 ).trim();
 
+const chromeBinaryPaths = [
+  process.env.CHROME_BIN,
+  '/usr/bin/chromium-browser',
+  '/usr/bin/chromium',
+  '/usr/bin/google-chrome',
+  '/usr/bin/google-chrome-stable',
+].filter(Boolean);
+const chromeBinary = chromeBinaryPaths.find((path) => fs.existsSync(path));
+
 const options = new chrome.Options();
+if (chromeBinary) {
+  options.setChromeBinaryPath(chromeBinary);
+}
 options.excludeSwitches('enable-logging');
 options.addArguments('--headless');
 options.addArguments('--no-sandbox');
